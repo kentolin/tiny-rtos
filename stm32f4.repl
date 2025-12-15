@@ -1,0 +1,51 @@
+// STM32F4 Discovery board platform definition for Renode
+// Simplified configuration for our minimal RTOS
+
+using "platforms/cpus/stm32f4.repl"
+
+// Memory configuration
+sram: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x00020000  // 128KB RAM
+
+flash: Memory.MappedMemory @ sysbus 0x08000000
+    size: 0x00100000  // 1MB Flash
+
+// GPIO for LEDs (GPIOD)
+gpioPortD: GPIOPort.STM32_GPIOPort @ sysbus <0x40020C00, +0x400>
+    modeResetValue: 0x00000000
+    pullUpPullDownResetValue: 0x00000000
+    [0-15] -> gpioPortDController@[0-15]
+
+gpioPortDController: GPIOPort.STM32_GPIOController @ gpioPortD
+    [0-15] -> gpioPortD@[0-15]
+
+// LEDs (PD12-PD15 on STM32F4 Discovery)
+led_green: Miscellaneous.LED @ gpioPortD 12
+led_orange: Miscellaneous.LED @ gpioPortD 13
+led_red: Miscellaneous.LED @ gpioPortD 14
+led_blue: Miscellaneous.LED @ gpioPortD 15
+
+// SysTick timer (already included in Cortex-M core)
+
+// UART for debugging (USART2)
+usart2: UART.STM32_UART @ sysbus <0x40004400, +0x400>
+    -> nvic@38
+
+// RCC (Reset and Clock Control)
+rcc: Miscellaneous.STM32F4_RCC @ sysbus 0x40023800
+    rtcFrequency: 32768
+
+// NVIC (Nested Vectored Interrupt Controller - part of Cortex-M)
+// Already included in the CPU core
+
+// Configure CPU clock
+cpu: CPU.CortexM @ sysbus
+    cpuType: "cortex-m4"
+    nvic: nvic
+
+nvic: IRQControllers.NVIC @ sysbus 0xE000E000
+    systickFrequency: 16000000  // 16 MHz
+    IRQ -> cpu@0
+
+// DWT (Data Watchpoint and Trace) for debugging
+dwt: Miscellaneous.DWT @ sysbus 0xE0001000

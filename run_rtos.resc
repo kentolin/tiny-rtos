@@ -1,0 +1,31 @@
+# Renode script for running Minimal RTOS
+# Usage: renode -e "include @run_rtos.resc"
+
+# Create machine
+mach create "STM32F4"
+
+# Load platform description
+machine LoadPlatformDescription @stm32f4.repl
+
+# Show analyzers for LEDs and UART
+showAnalyzer sysbus.usart2
+showAnalyzer sysbus.led_green "LED Green"
+showAnalyzer sysbus.led_orange "LED Orange"
+showAnalyzer sysbus.led_red "LED Red"
+showAnalyzer sysbus.led_blue "LED Blue"
+
+# Load binary
+sysbus LoadELF @build/minimal_rtos.elf
+
+# Set up logging
+logLevel 1
+
+# Optional: Set breakpoints for debugging
+# sysbus.cpu SetBreakpoint 0x080001234
+
+# Start simulation
+start
+
+echo "Minimal RTOS started!"
+echo "Watch the LED analyzers to see tasks running"
+echo "Press Ctrl+C in Renode Monitor to pause/stop"
